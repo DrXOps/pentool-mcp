@@ -206,7 +206,7 @@ def test_mcp_ci_workflow_checks_out_core_and_runs_tests() -> None:
     steps = test_job["steps"]
     checkouts = [step for step in steps if "actions/checkout" in str(step.get("uses", ""))]
     assert any(str((step.get("with") or {}).get("repository", "")) == "DrXOps/pentool-core" for step in checkouts)
-    assert any(str((step.get("with") or {}).get("path", "")) == "../pentool-core" for step in checkouts)
+    assert any(str((step.get("with") or {}).get("path", "")) == "pentool-core" for step in checkouts)
     runs = " ".join(str(step.get("run", "")) for step in steps)
     assert "pentool-core" in runs and "--no-deps" not in runs
     assert "pytest" in runs and "tests" in runs
