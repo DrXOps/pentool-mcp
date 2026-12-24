@@ -39,7 +39,8 @@ and license keys are not written to logs.
 This repository is at the M8 stage: the MCP server, tests, skills, claude-code harness,
 install CLI (`serve`, `install`, `update`, `browser`, `skills`, `doctor`, `pro`), install
 scripts and cross-platform Lightpanda policy (Linux/WSL only; honest `unavailable (platform)`
-elsewhere) are in place (`pentool-mcp` 1.0.0). Full PRO installation follows in M11.
+elsewhere) are in place (`pentool-mcp` 1.0.1). `pentool-mcp pro install` installs the PRO
+wheels from the private `DrXOps/pentool-pro` GitHub Release after a license check.
 
 The split plan is tracked in the
 [Pentool MCP-split spec](https://github.com/DrXOps/pentool/blob/develop/develop/specs/MCP-SPLIT.md).

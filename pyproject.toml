@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pentool-mcp"
-version = "1.0.0"
+version = "1.0.1"
 description = "Pentool Agent MCP server, skills, harness adapters and installer"
 authors = [
     {name = "Pentool Team", email = "support@pentool.pro"}

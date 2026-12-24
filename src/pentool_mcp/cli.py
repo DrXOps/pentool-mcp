@@ -55,9 +55,17 @@ def _parser() -> argparse.ArgumentParser:
 
     pro = sub.add_parser("pro", help="PRO package installation helpers.")
     pro_sub = pro.add_subparsers(dest="pro_command")
-    pro_install = pro_sub.add_parser("install", help="Install pentool-pro after a license check.")
+    pro_install = pro_sub.add_parser("install", help="Install pentool-pro wheels after a license check.")
     pro_install.add_argument("--key", default=None, help="License key (never logged).")
-    pro_install.add_argument("--dry-run", action="store_true")
+    pro_install.add_argument("--dry-run", action="store_true", help="Print the install plan without downloading.")
+    pro_install.add_argument(
+        "--version", default=None, help="PRO release version (default 0.7.0, matches the pentool-core train)."
+    )
+    pro_install.add_argument("--repo", default=None, help="GitHub repository with the private PRO release.")
+    pro_install.add_argument(
+        "--from-dir", default=None, help="Install wheels from a local directory (offline, skips GitHub)."
+    )
+    pro_install.add_argument("--with-tui", action="store_true", help="Also install pentool-pro-tui (TUI screens).")
     return parser
 
 
@@ -178,19 +186,25 @@ def _cmd_pro(args: argparse.Namespace) -> int:
     from pentool_mcp import install
 
     if args.pro_command != "install":
-        print("usage: pentool-mcp pro install [--key KEY] [--dry-run]", file=sys.stderr)
-        return 2
-    if not install.license_present():
         print(
-            "pro: license not found at ~/.pentool/license.dat; activate a license first "
-            "(pentool license activate <KEY>). PRO tools stay disabled.",
+            "usage: pentool-mcp pro install [--key KEY] [--dry-run] [--version VER] [--repo R] "
+            "[--from-dir DIR] [--with-tui]",
             file=sys.stderr,
         )
         return 2
-    if args.dry_run:
-        print("pro install plan (dry-run): license detected; pentool-pro installation is stubbed until M11")
-        return 0
-    print("pro: license detected; pentool-pro installation is a stub until M11")
+    try:
+        plan = install.install_pro(
+            key=args.key,
+            version=args.version or install.PRO_VERSION_DEFAULT,
+            repo=args.repo or install.PRO_REPO_DEFAULT,
+            from_dir=args.from_dir,
+            with_tui=bool(args.with_tui),
+            dry_run=bool(args.dry_run),
+        )
+    except install.ProInstallError as exc:
+        print(f"pro: {exc}", file=sys.stderr)
+        return 2
+    print(install.format_pro_plan(plan))
     return 0
 
 

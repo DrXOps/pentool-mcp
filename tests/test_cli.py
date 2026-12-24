@@ -130,14 +130,14 @@ def test_build_mcp_config_modes_no_secrets(tmp_path) -> None:
     assert server["env"] == {"PENTOOL_LOG_LEVEL": "INFO"}
 
     docker = install.build_mcp_config(
-        mode="docker", project_db=project_db, project_dir=tmp_path, image="ghcr.io/drxops/pentool-mcp:1.0.0"
+        mode="docker", project_db=project_db, project_dir=tmp_path, image="ghcr.io/drxops/pentool-mcp:1.0.1"
     )
     dserver = docker["mcpServers"]["pentool"]
     assert dserver["command"] == "docker"
     assert "-i" in dserver["args"] and "--rm" in dserver["args"]
     assert "-t" not in dserver["args"], "docker stdio transport must not allocate a TTY"
     assert f"{tmp_path.resolve().as_posix()}:/data" in dserver["args"]
-    assert "ghcr.io/drxops/pentool-mcp:1.0.0" in dserver["args"]
+    assert "ghcr.io/drxops/pentool-mcp:1.0.1" in dserver["args"]
     assert "--unsafe-any-host" not in dserver["args"]
 
     wsl = install.build_mcp_config(mode="wsl", project_db=project_db, project_dir=tmp_path)
@@ -157,19 +157,20 @@ def test_doctor_output_and_exit_code(capsys) -> None:
         assert f"  {prefix}" in out, f"doctor output missing {prefix}: {out!r}"
 
 
-def test_pro_install_refuses_without_license_and_stubs_with_license(capsys, monkeypatch) -> None:
+def test_pro_install_refuses_without_license_and_dry_runs_with_key(capsys, monkeypatch) -> None:
     monkeypatch.setattr(install, "license_present", lambda: False)
     rc = cli.main(["pro", "install"])
     captured = capsys.readouterr()
     assert rc != 0
     assert "license not found" in captured.err
 
-    monkeypatch.setattr(install, "license_present", lambda: True)
-    rc = cli.main(["pro", "install", "--dry-run"])
+    rc = cli.main(["pro", "install", "--key", "TESTKEY-FAKE", "--dry-run"])
     captured = capsys.readouterr()
     assert rc == 0
-    assert "license detected" in captured.out
-    assert "stub" in captured.out
+    assert "pro install plan (dry-run):" in captured.out
+    assert "pentool-pro 0.7.0" in captured.out
+    assert "pentool_pro-0.7.0-py3-none-any.whl" in captured.out
+    assert "TESTKEY-FAKE" not in captured.out and "TESTKEY-FAKE" not in captured.err
 
 
 def test_browser_status_and_install_stub(capsys) -> None:

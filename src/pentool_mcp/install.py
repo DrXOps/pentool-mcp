@@ -342,7 +342,9 @@ def format_plan(plan: dict[str, Any], *, title: str | None = None) -> str:
     else:
         lines.append("  browser: unavailable (optional; plain HTTP fallback; run `pentool-mcp browser install`)")
     if plan.get("license"):
-        lines.append("  PRO: license detected (pentool-pro install is stubbed until M11)")
+        lines.append(
+            "  PRO: license detected; run `pentool-mcp pro install` to install pentool-pro from the private release"
+        )
     else:
         lines.append("  PRO: skipped (no license)")
     if not plan.get("dry_run") and plan.get("written"):
@@ -392,3 +394,253 @@ def doctor_lines(project_path: str | None = None) -> tuple[list[str], bool]:
     else:
         lines.append("db: not configured")
     return lines, bool(python_ok and core_ok and skills_ok)
+
+
+PRO_REPO_DEFAULT = "DrXOps/pentool-pro"
+PRO_VERSION_DEFAULT = "0.7.0"
+PRO_RELEASE_API = "https://api.github.com/repos/{repo}/releases/tags/v{version}"
+
+
+class ProInstallError(RuntimeError):
+    """Raised when a PRO wheel install cannot proceed (license, token, release, checksum)."""
+
+
+def pro_wheel_names(version: str, *, with_tui: bool = False) -> list[str]:
+    names = [f"pentool_pro-{version}-py3-none-any.whl"]
+    if with_tui:
+        names.append(f"pentool_pro_tui-{version}-py3-none-any.whl")
+    return names
+
+
+def parse_sha256sums(text: str) -> dict[str, str]:
+    sums: dict[str, str] = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split(None, 1)
+        if len(parts) != 2:
+            raise ProInstallError(f"malformed SHA256SUMS line: {line!r}")
+        digest, name = parts[0].lower(), parts[1].strip().lstrip("*")
+        if len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+            raise ProInstallError(f"malformed SHA256SUMS digest for {name!r}")
+        sums[name] = digest
+    return sums
+
+
+def sha256_file(path: Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _github_token() -> tuple[str | None, str | None]:
+    """Return (env_name, value) from GITHUB_TOKEN or GH_TOKEN; never log the value."""
+    for env_name in ("GITHUB_TOKEN", "GH_TOKEN"):
+        value = os.environ.get(env_name, "").strip()
+        if value:
+            return env_name, value
+    return None, None
+
+
+def fetch_release_assets(repo: str, version: str, token: str) -> dict[str, str]:
+    """Return {asset_name: api_asset_url} for release v{version}; errors never include the token."""
+    import urllib.error
+    import urllib.request
+
+    url = PRO_RELEASE_API.format(repo=repo, version=version)
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "pentool-mcp",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            raise ProInstallError(
+                f"GitHub token rejected (HTTP {exc.code}) — check GITHUB_TOKEN/GH_TOKEN has read access to {repo}"
+            ) from None
+        if exc.code == 404:
+            raise ProInstallError(f"release v{version} not found in {repo} (check --version/--repo and token access)") from None
+        raise ProInstallError(f"GitHub API error HTTP {exc.code} for {repo} v{version}") from None
+    except urllib.error.URLError as exc:
+        raise ProInstallError(f"cannot reach GitHub API: {exc.reason}") from None
+    assets: dict[str, str] = {}
+    for asset in payload.get("assets", []):
+        name = asset.get("name")
+        asset_url = asset.get("url")
+        if isinstance(name, str) and isinstance(asset_url, str):
+            assets[name] = asset_url
+    return assets
+
+
+def download_asset(url: str, token: str, dest: Path) -> Path:
+    """Download one release asset (Bearer token in the header, never printed)."""
+    import urllib.error
+    import urllib.request
+
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/octet-stream",
+            "User-Agent": "pentool-mcp",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=300) as response, open(dest, "wb") as fh:
+            while True:
+                chunk = response.read(65536)
+                if not chunk:
+                    break
+                fh.write(chunk)
+    except urllib.error.HTTPError as exc:
+        raise ProInstallError(f"cannot download release asset (HTTP {exc.code})") from None
+    except urllib.error.URLError as exc:
+        raise ProInstallError(f"cannot download release asset: {exc.reason}") from None
+    return dest
+
+
+def verify_pro_wheels(paths: dict[str, Path], sums: dict[str, str] | None) -> None:
+    """Verify every wheel against SHA256SUMS when the checksum file is present."""
+    if not sums:
+        return
+    for name, path in paths.items():
+        expected = sums.get(name)
+        if expected is None:
+            raise ProInstallError(f"{name} is not listed in SHA256SUMS; refusing to install")
+        actual = sha256_file(path)
+        if actual != expected:
+            raise ProInstallError(f"SHA256 mismatch for {name}: expected {expected}, got {actual}")
+
+
+def run_pip_install(wheel_paths: list[Path]) -> None:
+    import subprocess
+
+    cmd = [sys.executable, "-m", "pip", "install", "--no-deps", "--upgrade", *[str(p) for p in wheel_paths]]
+    result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        tail = (result.stderr or result.stdout or "").strip().splitlines()[-3:]
+        raise ProInstallError(f"pip install failed (exit {result.returncode}): {' | '.join(tail)}")
+
+
+def install_pro(
+    *,
+    key: str | None = None,
+    version: str = PRO_VERSION_DEFAULT,
+    repo: str = PRO_REPO_DEFAULT,
+    from_dir: str | Path | None = None,
+    with_tui: bool = False,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Install pentool-pro (and optionally pentool-pro-tui) wheels after a licence check.
+
+    Wheels come from the private GitHub Release of `repo` (token from GITHUB_TOKEN/GH_TOKEN)
+    or from a local directory (--from-dir). The licence key and token are never logged.
+    """
+    license_ok = license_present()
+    if not license_ok and not (key and str(key).strip()):
+        raise ProInstallError(
+            "license not found at ~/.pentool/license.dat; activate a license first "
+            "(pentool license activate <KEY>) or pass --key. PRO tools stay disabled."
+        )
+    names = pro_wheel_names(version, with_tui=with_tui)
+    plan: dict[str, Any] = {
+        "package": f"pentool-pro {version}" + (f" + pentool-pro-tui {version}" if with_tui else ""),
+        "version": version,
+        "repo": repo,
+        "with_tui": with_tui,
+        "license": "license.dat" if license_ok else "--key",
+        "wheels": names,
+        "wheels_detail": [],
+        "source": "github",
+        "release": f"{repo} v{version}",
+        "sha256sums": False,
+        "token_env": None,
+        "dry_run": dry_run,
+        "installed": [],
+        "install_command": [sys.executable, "-m", "pip", "install", "--no-deps", "--upgrade", *names],
+    }
+    if dry_run:
+        if from_dir:
+            directory = Path(from_dir).expanduser()
+            plan["source"] = "dir"
+            plan["release"] = str(directory)
+            plan["wheels_detail"] = [str(directory / name) for name in names]
+        return plan
+
+    wheel_paths: dict[str, Path] = {}
+    if from_dir:
+        directory = Path(from_dir).expanduser().resolve()
+        if not directory.is_dir():
+            raise ProInstallError(f"--from-dir is not a directory: {directory}")
+        plan["source"] = "dir"
+        plan["release"] = str(directory)
+        sums_path = directory / "SHA256SUMS"
+        sums = parse_sha256sums(sums_path.read_text(encoding="utf-8")) if sums_path.is_file() else None
+        plan["sha256sums"] = sums is not None
+        missing = [name for name in names if not (directory / name).is_file()]
+        if missing:
+            raise ProInstallError(f"missing wheel(s) in {directory}: {', '.join(missing)}")
+        for name in names:
+            wheel_paths[name] = directory / name
+        verify_pro_wheels(wheel_paths, sums)
+    else:
+        env_name, token = _github_token()
+        if token is None:
+            raise ProInstallError(
+                f"GitHub token required to download PRO wheels from {repo}: set GITHUB_TOKEN or GH_TOKEN "
+                f"(with read access to {repo}), or use --from-dir with downloaded wheels"
+            )
+        plan["token_env"] = env_name
+        assets = fetch_release_assets(repo, version, token)
+        missing = [name for name in names if name not in assets]
+        if missing:
+            raise ProInstallError(f"release v{version} in {repo} is missing asset(s): {', '.join(missing)}")
+        import tempfile
+
+        workdir = Path(tempfile.mkdtemp(prefix="pentool-pro-"))
+        sums = None
+        if "SHA256SUMS" in assets:
+            sums_file = download_asset(assets["SHA256SUMS"], token, workdir / "SHA256SUMS")
+            plan["sha256sums"] = True
+            sums = parse_sha256sums(sums_file.read_text(encoding="utf-8"))
+        for name in names:
+            wheel_paths[name] = download_asset(assets[name], token, workdir / name)
+        verify_pro_wheels(wheel_paths, sums)
+    plan["wheels_detail"] = [str(path) for path in wheel_paths.values()]
+    run_pip_install(list(wheel_paths.values()))
+    plan["installed"] = list(names)
+    return plan
+
+
+def format_pro_plan(plan: dict[str, Any]) -> str:
+    header = "pro install plan (dry-run):" if plan["dry_run"] else "pro installed:"
+    lines = [header]
+    lines.append(f"  package: {plan['package']}")
+    lines.append(f"  source: {plan['source']} ({plan['release']})")
+    lines.append(f"  license: {plan['license']}")
+    if plan["source"] == "github":
+        env_hint = plan.get("token_env") or "GITHUB_TOKEN/GH_TOKEN"
+        lines.append(f"  token: {env_hint} (env, never logged)")
+    lines.append(f"  wheels: {', '.join(plan['wheels'])}")
+    if plan.get("sha256sums"):
+        lines.append("  checksums: SHA256SUMS verified")
+    elif plan["dry_run"]:
+        lines.append("  checksums: SHA256SUMS when present")
+    if plan["dry_run"]:
+        lines.append(f"  install: {' '.join(str(part) for part in plan['install_command'])}")
+    else:
+        for name in plan.get("installed", []):
+            lines.append(f"  installed: {name}")
+    return "\n".join(lines)

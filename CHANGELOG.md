@@ -4,6 +4,20 @@ All notable changes to `pentool-mcp` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-24
+
+Real PRO installation from the private GitHub Release wheels.
+
+### Added
+
+- `pentool-mcp pro install` now installs `pentool-pro` (and optionally `pentool-pro-tui`
+  with `--with-tui`) from the private `DrXOps/pentool-pro` GitHub Release `v0.7.0`
+  assets, after a license check (`~/.pentool/license.dat` or `--key`, the key is never
+  logged). It downloads with `GITHUB_TOKEN`/`GH_TOKEN` (Bearer, never printed), verifies
+  `SHA256SUMS` when present, installs via `python -m pip install --no-deps --upgrade`
+  and supports `--dry-run`, `--version`, `--repo`, `--with-tui` and `--from-dir`
+  (offline install from previously downloaded wheels).
+
 ## [1.0.0] - 2026-12-24
 
 Initial release of the standalone Agent MCP package, moved out of `pentool` into its own
