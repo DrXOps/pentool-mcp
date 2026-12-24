@@ -7,8 +7,12 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SKILLS_DIR = REPO_ROOT / "skills"
-HARNESSES_DIR = REPO_ROOT / "harnesses"
+PACKAGE_DIR = Path(__file__).resolve().parent
+RESOURCES_DIR = PACKAGE_DIR / "resources"
+ROOT_SKILLS_DIR = REPO_ROOT / "skills"
+ROOT_HARNESSES_DIR = REPO_ROOT / "harnesses"
+SKILLS_DIR = ROOT_SKILLS_DIR if ROOT_SKILLS_DIR.is_dir() else RESOURCES_DIR / "skills"
+HARNESSES_DIR = ROOT_HARNESSES_DIR if ROOT_HARNESSES_DIR.is_dir() else RESOURCES_DIR / "harnesses"
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:

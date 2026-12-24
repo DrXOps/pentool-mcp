@@ -56,7 +56,12 @@ where = ["src"]
 include = ["pentool_mcp*"]
 
 [tool.setuptools.package-data]
-pentool_mcp = ["docs_data/*.json", "docs_data/docs/*.md"]
+pentool_mcp = [
+    "docs_data/*.json",
+    "docs_data/docs/*.md",
+    "resources/skills/*/SKILL.md",
+    "resources/harnesses/*/manifest.json",
+]
 
 [tool.pytest.ini_options]
 minversion = "7.0"

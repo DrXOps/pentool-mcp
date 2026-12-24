@@ -6,14 +6,15 @@ dependencies.
 
 ## Install
 
-When published, the one-command install will be:
-
 ```bash
 uv tool install pentool-mcp
-pentool-mcp install
+pentool-mcp install --harness claude-code --dir .
 ```
 
-or `pip install pentool-mcp`. Requires Python 3.10 or newer.
+or `pip install pentool-mcp`. One-command scripts: `scripts/install.sh` (Linux/macOS/WSL)
+and `scripts/install.ps1` (Windows) support `--dry-run`/`--yes`, `--harness`, and
+`--mode native|wsl|docker`. Requires Python 3.10 or newer. See `.mcp.json` for the stdio
+client snippet.
 
 ## What it provides
 
@@ -35,9 +36,10 @@ and license keys are not written to logs.
 
 ## Status
 
-This repository is currently at the M4 scaffold stage: package metadata and layout are in
-place (`pentool-mcp` 1.0.0); the MCP server code moves here in M5, followed by skills,
-harnesses and the CLI in M6–M8.
+This repository is at the M7 stage: the MCP server, tests, skills, claude-code harness,
+install CLI (`serve`, `install`, `update`, `browser`, `skills`, `doctor`, `pro`) and
+install scripts are in place (`pentool-mcp` 1.0.0). Browser platform policy and full PRO
+installation follow in M8/M11.
 
 The split plan is tracked in the
 [Pentool MCP-split spec](https://github.com/DrXOps/pentool/blob/develop/develop/specs/MCP-SPLIT.md).

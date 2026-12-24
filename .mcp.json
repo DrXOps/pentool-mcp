@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "pentool": {
+      "command": "pentool-mcp",
+      "args": [
+        "serve",
+        "--project",
+        "/path/to/project.db"
+      ],
+      "env": {
+        "PENTOOL_LOG_LEVEL": "INFO"
+      }
+    }
+  }
+}
