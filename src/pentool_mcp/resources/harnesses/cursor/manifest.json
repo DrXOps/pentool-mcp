@@ -1,0 +1,22 @@
+{
+  "harness": "cursor",
+  "mcp_config": ".cursor/mcp.json",
+  "files": [
+    {
+      "from": "skills/pentool-recon/SKILL.md",
+      "to": ".cursor/rules/pentool-recon.mdc"
+    },
+    {
+      "from": "skills/pentool-report/SKILL.md",
+      "to": ".cursor/rules/pentool-report.mdc"
+    },
+    {
+      "from": "skills/pentool-proxy/SKILL.md",
+      "to": ".cursor/rules/pentool-proxy.mdc"
+    },
+    {
+      "from": "skills/pentool-scan/SKILL.md",
+      "to": ".cursor/rules/pentool-scan.mdc"
+    }
+  ]
+}

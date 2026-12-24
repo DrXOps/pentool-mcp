@@ -130,14 +130,14 @@ def test_build_mcp_config_modes_no_secrets(tmp_path) -> None:
     assert server["env"] == {"PENTOOL_LOG_LEVEL": "INFO"}
 
     docker = install.build_mcp_config(
-        mode="docker", project_db=project_db, project_dir=tmp_path, image="ghcr.io/drxops/pentool-mcp:1.0.1"
+        mode="docker", project_db=project_db, project_dir=tmp_path, image="ghcr.io/drxops/pentool-mcp:1.0.2"
     )
     dserver = docker["mcpServers"]["pentool"]
     assert dserver["command"] == "docker"
     assert "-i" in dserver["args"] and "--rm" in dserver["args"]
     assert "-t" not in dserver["args"], "docker stdio transport must not allocate a TTY"
     assert f"{tmp_path.resolve().as_posix()}:/data" in dserver["args"]
-    assert "ghcr.io/drxops/pentool-mcp:1.0.1" in dserver["args"]
+    assert "ghcr.io/drxops/pentool-mcp:1.0.2" in dserver["args"]
     assert "--unsafe-any-host" not in dserver["args"]
 
     wsl = install.build_mcp_config(mode="wsl", project_db=project_db, project_dir=tmp_path)
@@ -243,3 +243,86 @@ def test_packaged_skill_and_harness_resources_match_repo_assets() -> None:
 
     assert list_skills(packaged_skills)
     assert HARNESSES_DIR.is_dir()
+
+
+SKILL_NAMES = ["pentool-recon", "pentool-report", "pentool-proxy", "pentool-scan"]
+HARNESS_EXPECTED = {
+    "claude-code": {
+        "mcp": ".mcp.json",
+        "files": [f".claude/skills/{name}/SKILL.md" for name in SKILL_NAMES],
+    },
+    "cursor": {
+        "mcp": ".cursor/mcp.json",
+        "files": [f".cursor/rules/{name}.mdc" for name in SKILL_NAMES],
+    },
+    "codex": {"mcp": ".codex/mcp.json", "files": ["AGENTS.md"]},
+    "dsh": {
+        "mcp": ".mcp.json",
+        "files": [f"pentool/skills/{name}/SKILL.md" for name in SKILL_NAMES],
+    },
+}
+
+
+@pytest.mark.parametrize("harness", sorted(HARNESS_EXPECTED))
+def test_install_each_harness_creates_expected_files(harness, tmp_path, capsys, monkeypatch) -> None:
+    monkeypatch.setattr(install, "license_present", lambda: False)
+    expected = HARNESS_EXPECTED[harness]
+    agents = tmp_path / "AGENTS.md"
+    if harness == "codex":
+        agents.write_text("# Project notes\n\nKeep me.\n", encoding="utf-8")
+
+    rc = cli.main(["install", "--harness", harness, "--dir", str(tmp_path), "--dry-run"])
+    assert rc == 0, capsys.readouterr().err
+    out = capsys.readouterr().out
+    assert f"harness: {harness}" in out
+    assert "skills:" in out
+    assert not (tmp_path / expected["mcp"]).exists(), "dry-run must not write the MCP config"
+
+    rc = cli.main(["install", "--harness", harness, "--dir", str(tmp_path)])
+    assert rc == 0, capsys.readouterr().err
+    for rel in expected["files"]:
+        path = tmp_path / rel
+        assert path.is_file(), f"{harness}: missing {rel}"
+        text = path.read_text(encoding="utf-8")
+        assert "--unsafe-any-host" not in text
+        assert "BEGIN PRIVATE KEY" not in text and "AKIA" not in text
+
+    mcp_path = tmp_path / expected["mcp"]
+    data = json.loads(mcp_path.read_text(encoding="utf-8"))
+    server = data["mcpServers"]["pentool"]
+    assert server["command"] == "pentool-mcp"
+    assert "--read-only" in server["args"]
+    assert "--unsafe-any-host" not in server["args"]
+
+    if harness == "codex":
+        agents_text = agents.read_text(encoding="utf-8")
+        assert "Keep me." in agents_text, "existing AGENTS.md content must be preserved"
+        assert agents_text.count("<!-- pentool:start -->") == 1
+        for name in SKILL_NAMES:
+            assert name in agents_text
+        rc2 = cli.main(["install", "--harness", "codex", "--dir", str(tmp_path)])
+        assert rc2 == 0
+        assert agents.read_text(encoding="utf-8") == agents_text, "re-install must replace the block, not duplicate it"
+    if harness == "cursor":
+        mdc = (tmp_path / ".cursor" / "rules" / "pentool-scan.mdc").read_text(encoding="utf-8")
+        assert mdc.startswith("---\n") and "name: pentool-scan" in mdc
+    if harness == "dsh":
+        skill = (tmp_path / "pentool" / "skills" / "pentool-recon" / "SKILL.md").read_text(encoding="utf-8")
+        assert "name: pentool-recon" in skill
+
+
+@pytest.mark.parametrize(
+    "harness, expected_file, mcp_config",
+    [
+        ("cursor", ".cursor/rules/pentool-scan.mdc", ".cursor/mcp.json"),
+        ("dsh", "pentool/skills/pentool-scan/SKILL.md", ".mcp.json"),
+    ],
+)
+def test_skills_install_for_new_harnesses_without_mcp_config(
+    harness, expected_file, mcp_config, tmp_path, capsys, monkeypatch
+) -> None:
+    monkeypatch.setattr(install, "license_present", lambda: False)
+    rc = cli.main(["skills", "install", "--harness", harness, "--dir", str(tmp_path)])
+    assert rc == 0, capsys.readouterr().err
+    assert (tmp_path / expected_file).is_file()
+    assert not (tmp_path / mcp_config).exists(), "skills install must not write the MCP config"

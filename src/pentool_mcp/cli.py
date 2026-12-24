@@ -24,7 +24,9 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--export-dir", default=None)
 
     install = sub.add_parser("install", help="Install skills and MCP config for a harness.")
-    install.add_argument("--harness", default="claude-code", help="Harness id (claude-code or auto).")
+    install.add_argument(
+        "--harness", default="claude-code", help="Harness id (claude-code, cursor, codex, dsh or auto)."
+    )
     install.add_argument("--dir", dest="target_dir", default=".", help="Project directory to install into.")
     install.add_argument("--dry-run", action="store_true", help="Print the plan without writing files.")
     install.add_argument("--mode", choices=("native", "wsl", "docker"), default="native")
@@ -45,7 +47,9 @@ def _parser() -> argparse.ArgumentParser:
     skills_sub = skills.add_subparsers(dest="skills_command")
     skills_sub.add_parser("list", help="List bundled skills.")
     skills_install = skills_sub.add_parser("install", help="Copy bundled skills into a project.")
-    skills_install.add_argument("--harness", default="claude-code")
+    skills_install.add_argument(
+        "--harness", default="claude-code", help="Harness id (claude-code, cursor, codex, dsh or auto)."
+    )
     skills_install.add_argument("--dir", dest="target_dir", default=".")
     skills_install.add_argument("--dry-run", action="store_true")
     skills_install.add_argument("--yes", "-y", action="store_true")

@@ -1,0 +1,11 @@
+{
+  "harness": "codex",
+  "mcp_config": ".codex/mcp.json",
+  "files": [
+    {
+      "from": "harnesses/codex/AGENTS.md",
+      "to": "AGENTS.md",
+      "mode": "append"
+    }
+  ]
+}

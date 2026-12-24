@@ -21,10 +21,12 @@ client snippet.
 - **MCP server** — tools for recon, scanning, proxy history, target scope, project info and
   reporting over stdio, with read-only mode by default; active tools are opt-in and PRO tools
   stay license-gated.
-- **Skills** — built-in agent skills (currently `pentool-scan`) with harness manifests
-  (`claude-code` first); more skills and clients are coming.
-- **Harnesses** — adapter manifests for agent clients (currently `claude-code`) that install
-  skills and the MCP client snippet into a project.
+- **Skills** — built-in agent skills: `pentool-recon` (spider + target tree), `pentool-scan`
+  (scan + findings), `pentool-proxy` (proxy history and intercept) and `pentool-report` (reports
+  with honest evidence); scope-first and read-only by default.
+- **Harnesses** — adapter manifests for agent clients: `claude-code` (`.claude/skills/` +
+  `.mcp.json`), `cursor` (`.cursor/rules/*.mdc` + `.cursor/mcp.json`), `codex` (`AGENTS.md`
+  block + `.codex/mcp.json`) and `dsh` (`pentool/skills/` + `.mcp.json`).
 - **Browser** — optional Lightpanda binary for JS rendering (Linux/WSL only; Windows/macOS use
   plain HTTP fallback). Without it the server falls back to plain HTTP.
 - **Docker** — stdio container image (`ghcr.io/drxops/pentool-mcp`, `docker run -i --rm` without
@@ -41,12 +43,13 @@ and license keys are not written to logs.
 
 ## Status
 
-`pentool-mcp` 1.0.1 — the MCP server, built-in skills (`pentool-scan`) and harness manifests
-(`claude-code` first, more coming), the install CLI (`serve`, `install`, `update`, `browser`,
-`skills`, `doctor`, `pro`), one-command install scripts, the Docker image
-(`ghcr.io/drxops/pentool-mcp`), cross-platform Lightpanda policy (Linux/WSL only; honest
-`unavailable (platform)` elsewhere with plain HTTP fallback), and `pentool-mcp pro install`
-from the private `DrXOps/pentool-pro` GitHub Release wheels after a license check.
+`pentool-mcp` 1.0.2 — the MCP server, four bundled skills (`pentool-recon`, `pentool-scan`,
+`pentool-proxy`, `pentool-report`) and harness manifests for `claude-code`, `cursor`, `codex`
+and `dsh`, the install CLI (`serve`, `install`, `update`, `browser`, `skills`, `doctor`,
+`pro`), one-command install scripts, the Docker image (`ghcr.io/drxops/pentool-mcp`),
+cross-platform Lightpanda policy (Linux/WSL only; honest `unavailable (platform)` elsewhere
+with plain HTTP fallback), and `pentool-mcp pro install` from the private
+`DrXOps/pentool-pro` GitHub Release wheels after a license check.
 
 ## License
 

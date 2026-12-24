@@ -1,0 +1,22 @@
+{
+  "harness": "dsh",
+  "mcp_config": ".mcp.json",
+  "files": [
+    {
+      "from": "skills/pentool-recon",
+      "to": "pentool/skills/pentool-recon"
+    },
+    {
+      "from": "skills/pentool-report",
+      "to": "pentool/skills/pentool-report"
+    },
+    {
+      "from": "skills/pentool-proxy",
+      "to": "pentool/skills/pentool-proxy"
+    },
+    {
+      "from": "skills/pentool-scan",
+      "to": "pentool/skills/pentool-scan"
+    }
+  ]
+}

@@ -3,6 +3,18 @@
   "mcp_config": ".mcp.json",
   "files": [
     {
+      "from": "skills/pentool-recon",
+      "to": ".claude/skills/pentool-recon"
+    },
+    {
+      "from": "skills/pentool-report",
+      "to": ".claude/skills/pentool-report"
+    },
+    {
+      "from": "skills/pentool-proxy",
+      "to": ".claude/skills/pentool-proxy"
+    },
+    {
       "from": "skills/pentool-scan",
       "to": ".claude/skills/pentool-scan"
     }

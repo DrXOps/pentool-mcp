@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pentool-mcp"
-version = "1.0.1"
+version = "1.0.2"
 description = "Pentool Agent MCP server, skills, harness adapters and installer"
 authors = [
     {name = "Pentool Team", email = "support@pentool.pro"}
@@ -61,6 +61,7 @@ pentool_mcp = [
     "docs_data/docs/*.md",
     "resources/skills/*/SKILL.md",
     "resources/harnesses/*/manifest.json",
+    "resources/harnesses/*/AGENTS.md",
 ]
 
 [tool.pytest.ini_options]

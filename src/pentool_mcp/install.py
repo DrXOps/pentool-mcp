@@ -132,7 +132,12 @@ def _skill_source(from_rel: str) -> Path:
     if repo_candidate.exists():
         return repo_candidate
     packaged = HARNESSES_DIR.parent / "skills"
-    packaged_candidate = packaged.joinpath(*rel.parts[1:]) if rel.parts and rel.parts[0] == "skills" else packaged / rel
+    if rel.parts and rel.parts[0] == "harnesses":
+        packaged_candidate = HARNESSES_DIR.joinpath(*rel.parts[1:])
+    elif rel.parts and rel.parts[0] == "skills":
+        packaged_candidate = packaged.joinpath(*rel.parts[1:])
+    else:
+        packaged_candidate = packaged / rel
     if packaged_candidate.exists():
         return packaged_candidate
     raise FileNotFoundError(f"manifest source not found: {from_rel!r}")
@@ -158,6 +163,9 @@ def load_manifest(harness: str) -> dict[str, Any]:
         target = entry.get("to")
         if not isinstance(source, str) or not isinstance(target, str):
             raise ValueError(f"manifest {harness}: file entry needs string from/to")
+        mode = entry.get("mode", "copy")
+        if mode not in ("copy", "append"):
+            raise ValueError(f"manifest {harness}: unsupported file mode {mode!r}")
         _skill_source(source)
         safe_target(Path("."), target)
     return data
@@ -243,6 +251,53 @@ def _copy_tree(source: Path, target: Path) -> list[Path]:
     return written
 
 
+BLOCK_START = "<!-- pentool:start -->"
+BLOCK_END = "<!-- pentool:end -->"
+
+
+def _append_block(source: Path, target: Path, base: Path) -> list[str]:
+    """Merge a marked block from *source* into *target*, replacing it on re-install."""
+    block = source.read_text(encoding="utf-8").strip("\n") + "\n"
+    if BLOCK_START not in block or BLOCK_END not in block:
+        raise ValueError(f"append block source must contain {BLOCK_START} and {BLOCK_END}: {source}")
+    existing = target.read_text(encoding="utf-8") if target.is_file() else ""
+    if BLOCK_START in existing and BLOCK_END in existing:
+        start = existing.index(BLOCK_START)
+        end = existing.index(BLOCK_END, start) + len(BLOCK_END)
+        tail = existing[end:]
+        if tail.startswith("\n"):
+            tail = tail[1:]
+        merged = existing[:start] + block + tail
+        if not merged.endswith("\n"):
+            merged += "\n"
+    elif existing.strip():
+        merged = existing.rstrip("\n") + "\n\n" + block
+    else:
+        merged = block
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(merged, encoding="utf-8")
+    return [str(target.relative_to(base).as_posix())]
+
+
+def _apply_manifest_entry(base: Path, entry: dict[str, Any]) -> list[str]:
+    """Install one manifest file entry (skill dir, single file or appended AGENTS block)."""
+    source = _skill_source(entry["from"])
+    target = safe_target(base, entry["to"])
+    mode = entry.get("mode", "copy")
+    if mode == "append":
+        if not source.is_file():
+            raise ValueError(f"append entry source must be a file: {entry['from']!r}")
+        return _append_block(source, target, base)
+    if source.is_dir():
+        if target.exists() and not target.is_dir():
+            raise ValueError(f"install target is a file, expected a directory: {entry['to']!r}")
+        return [str(item.relative_to(base).as_posix()) for item in _copy_tree(source, target)]
+    if target.exists() and target.is_dir():
+        raise ValueError(f"install target is a directory, expected a file: {entry['to']!r}")
+    _copy_tree(source, target)
+    return [str(target.relative_to(base).as_posix())]
+
+
 def install_harness(
     harness: str,
     target_dir: str | Path,
@@ -264,7 +319,14 @@ def install_harness(
     skill_entries: list[dict[str, str]] = []
     for entry in manifest["files"]:
         target = safe_target(base, entry["to"])
-        skill_entries.append({"from": entry["from"], "to": entry["to"], "target": str(target)})
+        skill_entries.append(
+            {
+                "from": entry["from"],
+                "to": entry["to"],
+                "target": str(target),
+                "mode": entry.get("mode", "copy"),
+            }
+        )
     mcp_rel = manifest["mcp_config"]
     mcp_target = safe_target(base, mcp_rel)
     config = build_mcp_config(mode=mode, project_db=project_db, project_dir=project_base, image=image)
@@ -287,13 +349,8 @@ def install_harness(
     if dry_run:
         return plan
     written: list[str] = []
-    for entry in skill_entries:
-        source = _skill_source(entry["from"])
-        target = Path(entry["target"])
-        if target.exists() and target.is_file():
-            target = target.parent
-        for item in _copy_tree(source, target):
-            written.append(str(item.relative_to(base).as_posix()))
+    for entry in manifest["files"]:
+        written.extend(_apply_manifest_entry(base, entry))
     mcp_target.parent.mkdir(parents=True, exist_ok=True)
     mcp_target.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     written.append(mcp_rel)
@@ -309,10 +366,7 @@ def install_skills(harness: str, target_dir: str | Path, *, dry_run: bool = Fals
     base = Path(plan["target_dir"])
     written: list[str] = []
     for entry in plan["skills"]:
-        source = _skill_source(entry["from"])
-        target = Path(entry["target"])
-        for item in _copy_tree(source, target):
-            written.append(str(item.relative_to(base).as_posix()))
+        written.extend(_apply_manifest_entry(base, entry))
     plan["dry_run"] = False
     plan["written"] = written
     return plan

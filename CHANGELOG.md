@@ -4,6 +4,27 @@ All notable changes to `pentool-mcp` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-24
+
+Full skills and harness coverage.
+
+### Added
+
+- Three more bundled skills: `pentool-recon` (scope → `spider_crawl` → `target_tree`/`target_node`
+  → host summary), `pentool-proxy` (`proxy_status`/`proxy_history`, intercept via
+  `proxy_intercept_*` only on request and within scope) and `pentool-report` (`findings_list` →
+  `scan_report` html/json/csv with honest evidence), alongside `pentool-scan`.
+- Three more harness manifests: `cursor` (`.cursor/rules/<skill>.mdc` per skill + `.cursor/mcp.json`),
+  `codex` (`AGENTS.md` block with Pentool rules and skills + `.codex/mcp.json`) and `dsh`
+  (`pentool/skills/<skill>/SKILL.md` + `.mcp.json`); `claude-code` now installs all four skills.
+  `pentool-mcp install --harness claude-code|cursor|codex|dsh|auto` writes files, an appended
+  `AGENTS.md` block for Codex, and the harness-specific MCP config.
+
+### Documentation
+
+- README cleaned up: removed internal planning references, updated the released status and the
+  feature list (four skills, four harnesses).
+
 ## [1.0.1] - 2026-12-24
 
 Real PRO installation from the private GitHub Release wheels.
