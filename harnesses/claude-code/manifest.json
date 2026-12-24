@@ -1,0 +1,10 @@
+{
+  "harness": "claude-code",
+  "mcp_config": ".mcp.json",
+  "files": [
+    {
+      "from": "skills/pentool-scan",
+      "to": ".claude/skills/pentool-scan"
+    }
+  ]
+}

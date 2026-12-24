@@ -26,6 +26,9 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--unsafe-any-host", action="store_true", default=False)
     serve.add_argument("--tool", dest="tools", action="append", default=[])
     serve.add_argument("--export-dir", default=None)
+    skills = sub.add_parser("skills", help="Inspect bundled agent skills.")
+    skills_sub = skills.add_subparsers(dest="skills_command")
+    skills_sub.add_parser("list", help="List bundled skills.")
     return parser
 
 
@@ -42,6 +45,19 @@ def _load_config(config_path: str | None) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.command == "skills":
+        if args.skills_command != "list":
+            print("usage: pentool-mcp skills list", file=sys.stderr)
+            return 2
+        from pentool_mcp.skills import list_skills
+
+        skills = list_skills()
+        if not skills:
+            print("pentool-mcp: no bundled skills found", file=sys.stderr)
+            return 1
+        for skill in skills:
+            print(f"{skill['name']}: {skill['description']}")
+        return 0
     if args.command != "serve":
         parser.print_help()
         return 0
