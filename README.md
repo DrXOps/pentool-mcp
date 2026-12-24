@@ -18,15 +18,20 @@ client snippet.
 
 ## What it provides
 
-- **MCP server** — tools for recon, scanning, proxy history, target scope and reporting over
-  stdio, with read-only mode by default.
-- **Skills** — ready-to-use agent skills for recon, scan, proxy and reporting.
-- **Harnesses** — adapters for agent clients (Claude Code, Cursor, Codex, DSH) that install
+- **MCP server** — tools for recon, scanning, proxy history, target scope, project info and
+  reporting over stdio, with read-only mode by default; active tools are opt-in and PRO tools
+  stay license-gated.
+- **Skills** — built-in agent skills (currently `pentool-scan`) with harness manifests
+  (`claude-code` first); more skills and clients are coming.
+- **Harnesses** — adapter manifests for agent clients (currently `claude-code`) that install
   skills and the MCP client snippet into a project.
 - **Browser** — optional Lightpanda binary for JS rendering (Linux/WSL only; Windows/macOS use
   plain HTTP fallback). Without it the server falls back to plain HTTP.
-- **PRO** — optional `pentool-mcp[pro]` extra for licensed PRO tools; PRO features remain
-  gated by a valid license.
+- **Docker** — stdio container image (`ghcr.io/drxops/pentool-mcp`, `docker run -i --rm` without
+  `-t`): project `/data` volume, optional read-only license mount, no secrets baked in.
+- **PRO** — `pentool-mcp pro install` installs the PRO wheels from the private
+  `DrXOps/pentool-pro` GitHub Release after a license check; PRO features remain gated by a
+  valid license.
 
 ## Security
 
@@ -36,14 +41,12 @@ and license keys are not written to logs.
 
 ## Status
 
-This repository is at the M8 stage: the MCP server, tests, skills, claude-code harness,
-install CLI (`serve`, `install`, `update`, `browser`, `skills`, `doctor`, `pro`), install
-scripts and cross-platform Lightpanda policy (Linux/WSL only; honest `unavailable (platform)`
-elsewhere) are in place (`pentool-mcp` 1.0.1). `pentool-mcp pro install` installs the PRO
-wheels from the private `DrXOps/pentool-pro` GitHub Release after a license check.
-
-The split plan is tracked in the
-[Pentool MCP-split spec](https://github.com/DrXOps/pentool/blob/develop/develop/specs/MCP-SPLIT.md).
+`pentool-mcp` 1.0.1 — the MCP server, built-in skills (`pentool-scan`) and harness manifests
+(`claude-code` first, more coming), the install CLI (`serve`, `install`, `update`, `browser`,
+`skills`, `doctor`, `pro`), one-command install scripts, the Docker image
+(`ghcr.io/drxops/pentool-mcp`), cross-platform Lightpanda policy (Linux/WSL only; honest
+`unavailable (platform)` elsewhere with plain HTTP fallback), and `pentool-mcp pro install`
+from the private `DrXOps/pentool-pro` GitHub Release wheels after a license check.
 
 ## License
 
