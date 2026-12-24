@@ -23,8 +23,8 @@ client snippet.
 - **Skills** — ready-to-use agent skills for recon, scan, proxy and reporting.
 - **Harnesses** — adapters for agent clients (Claude Code, Cursor, Codex, DSH) that install
   skills and the MCP client snippet into a project.
-- **Browser** — optional Lightpanda binary for JS rendering; without it the server falls back
-  to plain HTTP.
+- **Browser** — optional Lightpanda binary for JS rendering (Linux/WSL only; Windows/macOS use
+  plain HTTP fallback). Without it the server falls back to plain HTTP.
 - **PRO** — optional `pentool-mcp[pro]` extra for licensed PRO tools; PRO features remain
   gated by a valid license.
 
@@ -36,10 +36,10 @@ and license keys are not written to logs.
 
 ## Status
 
-This repository is at the M7 stage: the MCP server, tests, skills, claude-code harness,
-install CLI (`serve`, `install`, `update`, `browser`, `skills`, `doctor`, `pro`) and
-install scripts are in place (`pentool-mcp` 1.0.0). Browser platform policy and full PRO
-installation follow in M8/M11.
+This repository is at the M8 stage: the MCP server, tests, skills, claude-code harness,
+install CLI (`serve`, `install`, `update`, `browser`, `skills`, `doctor`, `pro`), install
+scripts and cross-platform Lightpanda policy (Linux/WSL only; honest `unavailable (platform)`
+elsewhere) are in place (`pentool-mcp` 1.0.0). Full PRO installation follows in M11.
 
 The split plan is tracked in the
 [Pentool MCP-split spec](https://github.com/DrXOps/pentool/blob/develop/develop/specs/MCP-SPLIT.md).

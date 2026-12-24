@@ -47,6 +47,14 @@ if ($Local) {
     else { Write-Error "install.ps1: no uv, pipx or pip found"; exit 1 }
 }
 
+function Convert-ToWslPath {
+    param([string]$WinPath)
+    if ($WinPath -match '^([A-Za-z]):[\\/](.*)$') {
+        return "/mnt/$($Matches[1].ToLower())/$($Matches[2].Replace('\','/'))"
+    }
+    return $WinPath.Replace('\','/')
+}
+
 $targetDir = if ($ProjectDir) { $ProjectDir } else { (Get-Location).Path }
 $licenseFile = Join-Path $HOME ".pentool\license.dat"
 $proLine = if (Test-Path $licenseFile) { "PRO: license detected (optional: pentool-mcp pro install)" } else { "PRO: skipped (no license)" }
@@ -60,6 +68,17 @@ if ($DryRun) {
     Write-Output "  mode: $Mode"
     Write-Output "  target: $targetDir"
     Write-Output "  skills: pentool-mcp install --harness $Harness --mode $Mode --dir $targetDir"
+    Write-Output "  mcp config: .mcp.json"
+    if ($Mode -eq "wsl") {
+        $wslDb = Convert-ToWslPath (Join-Path $targetDir "pentool.db")
+        Write-Output "  mcp server: wsl.exe -e bash -lc `"exec ~/.local/bin/pentool-mcp serve --project $wslDb --read-only`""
+    } elseif ($Mode -eq "docker") {
+        $dockerImage = if ($Image) { $Image } else { "ghcr.io/drxops/pentool-mcp:1.0.0" }
+        Write-Output "  mcp server: docker run -i --rm -v <project-dir>:/data -v <license-file>:/run/secrets/pentool-license:ro $dockerImage serve --project /data/pentool.db --read-only --export-dir /data/exports"
+    } else {
+        $nativeDb = Join-Path $targetDir "pentool.db"
+        Write-Output "  mcp server: pentool-mcp serve --project $nativeDb --read-only"
+    }
     Write-Output "  browser: optional (Lightpanda; plain HTTP fallback if unavailable)"
     Write-Output "  $proLine"
     exit 0

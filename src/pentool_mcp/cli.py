@@ -37,7 +37,8 @@ def _parser() -> argparse.ArgumentParser:
 
     browser = sub.add_parser("browser", help="Inspect or install the optional Lightpanda browser.")
     browser_sub = browser.add_subparsers(dest="browser_command")
-    browser_sub.add_parser("install", help="Install Lightpanda (stubbed until M8).")
+    browser_install = browser_sub.add_parser("install", help="Install Lightpanda (Linux/WSL only).")
+    browser_install.add_argument("--yes", "-y", action="store_true", help="Consent to the ~150 MiB download.")
     browser_sub.add_parser("status", help="Report Lightpanda binary availability.")
 
     skills = sub.add_parser("skills", help="Inspect or install bundled agent skills.")
@@ -156,9 +157,8 @@ def _cmd_browser(args: argparse.Namespace) -> int:
         print(install.browser_status_line())
         return 0
     if args.browser_command == "install":
-        print("browser: automatic Lightpanda installation is not enabled in this preview (M8 wires platform policy).")
-        print("browser: JS rendering needs Lightpanda on Linux/WSL; without it pentool-mcp falls back to plain HTTP.")
-        print("browser: set LIGHTPANDA_BIN or install Lightpanda manually, then run `pentool-mcp browser status`.")
+        _installed, message = install.browser_install(auto_yes=bool(getattr(args, "yes", False)))
+        print(message)
         return 0
     print("usage: pentool-mcp browser {install,status}", file=sys.stderr)
     return 2

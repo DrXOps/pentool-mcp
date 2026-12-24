@@ -28,7 +28,22 @@ def license_present() -> bool:
         return False
 
 
+def _core_lightpanda():
+    try:
+        from pentool.utils import lightpanda
+
+        return lightpanda
+    except Exception:
+        return None
+
+
 def find_lightpanda_binary() -> str | None:
+    core = _core_lightpanda()
+    if core is not None:
+        try:
+            return core.find_lightpanda_binary()
+        except Exception:
+            pass
     env_value = os.environ.get("LIGHTPANDA_BIN", "").strip()
     if env_value:
         candidate = Path(env_value).expanduser()
@@ -36,6 +51,40 @@ def find_lightpanda_binary() -> str | None:
             return str(candidate)
     found = shutil.which("lightpanda")
     return found or None
+
+
+def platform_supported() -> bool:
+    core = _core_lightpanda()
+    if core is not None:
+        try:
+            return bool(core.platform_supported())
+        except Exception:
+            pass
+    return sys.platform.startswith("linux")
+
+
+def browser_install(auto_yes: bool = False) -> tuple[bool, str]:
+    """Run the core Lightpanda consent/bootstrap policy without network on non-Linux."""
+    binary = find_lightpanda_binary()
+    if binary:
+        return True, f"browser: present ({binary})"
+    if not platform_supported():
+        return (
+            False,
+            "browser: unavailable (platform) — Lightpanda JS rendering is available in Linux/WSL only; "
+            "plain HTTP fallback is used on Windows/macOS.",
+        )
+    core = _core_lightpanda()
+    if core is None:
+        return False, "browser: unavailable (core lightpanda helper missing); plain HTTP fallback remains active"
+    try:
+        installed = bool(core.ensure_lightpanda_with_consent(auto_yes=auto_yes))
+    except Exception as exc:  # noqa: BLE001
+        return False, f"browser: install failed ({type(exc).__name__}); plain HTTP fallback remains active"
+    if installed:
+        found = find_lightpanda_binary()
+        return True, f"browser: installed ({found or 'lightpanda'})"
+    return False, "browser: not installed; Lightpanda JS rendering needs Linux/WSL; plain HTTP fallback remains active"
 
 
 def available_harnesses() -> list[str]:
@@ -114,12 +163,16 @@ def load_manifest(harness: str) -> dict[str, Any]:
     return data
 
 
-def _to_wsl_path(path: Path) -> str:
-    text = str(path.resolve())
+def _windows_path_to_wsl(text: str) -> str:
+    """Convert `C:\\...` / `D:/...` to `/mnt/c/...`; leave POSIX paths unchanged."""
     match = re.match(r"^([A-Za-z]):[\\/](.*)$", text)
     if match:
         return f"/mnt/{match.group(1).lower()}/" + match.group(2).replace("\\", "/")
     return text.replace("\\", "/")
+
+
+def _to_wsl_path(path: Path) -> str:
+    return _windows_path_to_wsl(str(path.resolve()))
 
 
 def build_mcp_config(
@@ -225,8 +278,10 @@ def install_harness(
         "mcp_config": mcp_rel,
         "mcp_target": str(mcp_target),
         "browser": find_lightpanda_binary(),
+        "platform_supported": platform_supported(),
         "license": license_present(),
         "dry_run": dry_run,
+        "mcp_config_data": config,
         "written": [],
     }
     if dry_run:
@@ -274,8 +329,16 @@ def format_plan(plan: dict[str, Any], *, title: str | None = None) -> str:
     for entry in plan["skills"]:
         lines.append(f"  skills: {entry['from']} -> {entry['to']}")
     lines.append(f"  mcp config: {plan['mcp_config']}")
+    server = (plan.get("mcp_config_data") or {}).get("mcpServers", {}).get("pentool", {})
+    if server:
+        args = " ".join(str(part) for part in server.get("args", []))
+        lines.append(f"  mcp server: {server.get('command', '')} {args}".rstrip())
     if plan.get("browser"):
         lines.append(f"  browser: present ({plan['browser']})")
+    elif not plan.get("platform_supported", True):
+        lines.append(
+            "  browser: unavailable (platform; Lightpanda JS rendering is Linux/WSL only; plain HTTP fallback)"
+        )
     else:
         lines.append("  browser: unavailable (optional; plain HTTP fallback; run `pentool-mcp browser install`)")
     if plan.get("license"):
@@ -292,8 +355,8 @@ def browser_status_line() -> str:
     binary = find_lightpanda_binary()
     if binary:
         return f"browser: present ({binary})"
-    if sys.platform not in ("linux", "linux2"):
-        return f"browser: unavailable (platform: {platform.system() or sys.platform}; Linux/WSL only)"
+    if not platform_supported():
+        return "browser: unavailable (platform)"
     return "browser: unavailable (not installed; plain HTTP fallback)"
 
 
