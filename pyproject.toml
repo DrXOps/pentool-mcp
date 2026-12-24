@@ -33,6 +33,15 @@ dependencies = [
 pro = [
     "pentool-pro>=0.7,<0.8",
 ]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-mock>=3.12.0",
+    "pytest-timeout>=2.1.0",
+    "coverage>=7.3.0",
+    "ruff>=0.1.0",
+    "mypy>=1.5.0",
+]
 
 [project.scripts]
 pentool-mcp = "pentool_mcp.cli:main"
@@ -45,3 +54,32 @@ Issues = "https://github.com/DrXOps/pentool-mcp/issues"
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["pentool_mcp*"]
+
+[tool.setuptools.package-data]
+pentool_mcp = ["docs_data/*.json", "docs_data/docs/*.md"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-ra -q --strict-markers"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "perf: performance benchmarks (small N, CI-friendly; skip in normal unit runs)",
+    "network: tests that hit a live target (skip by default)",
+]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E402", "E731", "N802", "N806", "N814", "N817", "N818", "E741"]
