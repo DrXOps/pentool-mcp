@@ -22,19 +22,21 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
 
 WORKDIR /build
 
-# pentool-core is not on PyPI yet (MCP-SPLIT M3/M7): install it from the public
-# GitHub repo at a pinned ref; call the build with CORE_FROM=pypi once the first
-# PyPI release exists. PRO (extra "pro") is owner-gated — pass EXTRAS=pro only
-# in an owner-run build with a private index configured at build time (never
-# bake credentials into this file or the image).
+# pentool-core is on PyPI since 0.7.0: install it from the index by default.
+# The git fallback (CORE_FROM=git) is kept for pre-release builds, but the slim
+# base image has no git binary, so use it only with an added git package.
+# PRO (extra "pro") is owner-gated — pass EXTRAS=pro only in an owner-run build
+# with a private index configured at build time (never bake credentials into
+# this file or the image).
 ARG CORE_REF=main
-ARG CORE_FROM=git
+ARG CORE_FROM=pypi
 ARG EXTRAS=""
 
 RUN uv venv /opt/mcp-venv \
  && if [ "$CORE_FROM" = "pypi" ]; then \
-      uv pip install --python /opt/mcp-venv/bin/python "pentool-core>=0.7.0a1,<0.8"; \
+      uv pip install --python /opt/mcp-venv/bin/python "pentool-core>=0.7,<0.8"; \
     else \
+      apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*; \
       uv pip install --python /opt/mcp-venv/bin/python "pentool-core @ git+https://github.com/DrXOps/pentool-core@${CORE_REF}"; \
     fi
 

@@ -68,10 +68,11 @@ def test_dockerfile_runs_as_non_root_user() -> None:
 
 def test_dockerfile_installs_core_and_supports_owner_pro_build() -> None:
     text = "\n".join(_dockerfile_lines())
-    # pentool-core is not on PyPI yet: git install by default, pypi switchable.
+    # pentool-core is on PyPI since 0.7.0: pypi is the default source, git is the fallback.
     assert "git+https://github.com/DrXOps/pentool-core" in text
     assert "CORE_FROM" in text and "CORE_REF" in text
-    assert "pentool-core>=0.7.0a1,<0.8" in text
+    assert "ARG CORE_FROM=pypi" in text
+    assert "pentool-core>=0.7,<0.8" in text
     # PRO is owner-gated: only an explicit build arg turns the extra on.
     assert 'ARG EXTRAS=""' in text
     assert "${EXTRAS:+[$EXTRAS]}" in text
