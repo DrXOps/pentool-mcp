@@ -6,6 +6,7 @@
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/ghcr.io-drxops%2Fpentool--mcp-blue)](https://github.com/DrXOps/pentool-mcp/pkgs/container/pentool-mcp)
 [![Glama](https://glama.ai/mcp/servers/DrXOps/pentool-mcp/badges/score.svg)](https://glama.ai/mcp/servers/DrXOps/pentool-mcp)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.DrXOps%2Fpentool--mcp-blue)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.DrXOps/pentool-mcp)
 
 <!-- mcp-name: io.github.DrXOps/pentool-mcp -->
 
@@ -306,11 +307,24 @@ Lightpanda policy (Linux/WSL only; honest `unavailable (platform)` elsewhere wit
 fallback), and `pentool-mcp pro install` from the private `DrXOps/pentool-pro` GitHub Release
 wheels after a licence check.
 
+## Where to find it
+
+Live listings (as of 2026-12-25):
+
+- **Official MCP Registry:** `io.github.DrXOps/pentool-mcp` version `1.0.4` —
+  <https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.DrXOps/pentool-mcp>
+- **Glama:** claimed listing, badge “rated B on Glama” —
+  <https://glama.ai/mcp/servers/DrXOps/pentool-mcp>
+- **Skillful.sh:** Grade A / MCP 100/100 — <https://skillful.sh/mcp/pentool-mcp>
+- **PyPI:** <https://pypi.org/project/pentool-mcp/> · **Docker:** `ghcr.io/drxops/pentool-mcp:{1.0.4,1,latest}`
+
 ## Links
 
 - GitHub repository: <https://github.com/DrXOps/pentool-mcp>
 - PyPI package: <https://pypi.org/project/pentool-mcp/>
+- Official MCP Registry: <https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.DrXOps/pentool-mcp>
 - Glama listing: <https://glama.ai/mcp/servers/DrXOps/pentool-mcp>
+- Skillful: <https://skillful.sh/mcp/pentool-mcp>
 - Parent project: <https://github.com/DrXOps/pentool>
 - Core library: <https://github.com/DrXOps/pentool-core>
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
