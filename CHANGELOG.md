@@ -4,6 +4,33 @@ All notable changes to `pentool-mcp` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-25
+
+Registry-ready manifest, ownership marker and a landing-page README.
+
+### Added
+
+- `server.json` at the repository root (Official MCP Registry schema 2025-12-11):
+  `name: io.github.DrXOps/pentool-mcp`, version `1.0.3`, PyPI package `pentool-mcp`, stdio
+  transport, repository and website URLs. The Registry publish itself is owner-gated.
+- `<!-- mcp-name: io.github.DrXOps/pentool-mcp -->` ownership marker in `README.md` (carried
+  into the PyPI description of this release).
+- README landing page: badge row (PyPI, Python versions, CI, licence, GHCR), hero pitch with the
+  47-tool count, skills table (4), harnesses table (4), "Quick start for agents" block,
+  docs-tools line (`docs_list`, `docs_search`, `docs_read`), Docker section with pull/run
+  example, tools overview table, security/limits and links to the Pentool ecosystem.
+
+### Changed
+
+- Package metadata: description names the 47 tools and skills; keywords extended
+  (`mcp-server`, `model-context-protocol`, `ai-agents`, `agent-skills`, `claude-code`, `cursor`,
+  `codex`, `docker`, `pentool`, `cli`, `python`); classifier `Environment :: Console`;
+  `Development Status :: 4 - Beta`; project URLs now include `Documentation`, `Changelog` and
+  `Parent project`, with `Homepage` pointing at <https://pentool.pro>.
+- `LICENSE` now ships the canonical full GNU AGPL-3.0 text (previously a 34-line header), so
+  GitHub license detection reports AGPL-3.0.
+- Docker default image tag bumped to `ghcr.io/drxops/pentool-mcp:1.0.3` (`scripts/install.ps1`).
+
 ## [1.0.2] - 2026-12-24
 
 Full skills and harness coverage.

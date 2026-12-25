@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.DrXOps/pentool-mcp",
+  "title": "Pentool MCP",
+  "description": "MCP server for Pentool: AI agents read findings and run scoped pentest scans locally.",
+  "version": "1.0.3",
+  "repository": {
+    "url": "https://github.com/DrXOps/pentool-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://pentool.pro",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "pentool-mcp",
+      "version": "1.0.3",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -4,17 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pentool-mcp"
-version = "1.0.2"
-description = "Pentool Agent MCP server, skills, harness adapters and installer"
+version = "1.0.3"
+description = "Pentool Agent MCP server: 47 tools, 4 agent skills, harness adapters and installer"
 authors = [
     {name = "Pentool Team", email = "support@pentool.pro"}
 ]
 readme = "README.md"
 license = {text = "AGPL-3.0"}
 requires-python = ">=3.10"
-keywords = ["pentesting", "security", "mcp", "agent", "skills"]
+keywords = [
+    "pentesting", "security", "mcp", "mcp-server", "model-context-protocol", "ai-agents",
+    "agent", "agent-skills", "cli", "python", "pentool", "claude-code", "cursor", "codex", "docker",
+]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
     "Topic :: Security",
@@ -47,9 +51,12 @@ dev = [
 pentool-mcp = "pentool_mcp.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/DrXOps/pentool-mcp"
+Homepage = "https://pentool.pro"
+Documentation = "https://pentool.pro"
 Repository = "https://github.com/DrXOps/pentool-mcp"
 Issues = "https://github.com/DrXOps/pentool-mcp/issues"
+Changelog = "https://github.com/DrXOps/pentool-mcp/blob/main/CHANGELOG.md"
+"Parent project" = "https://github.com/DrXOps/pentool"
 
 [tool.setuptools.packages.find]
 where = ["src"]

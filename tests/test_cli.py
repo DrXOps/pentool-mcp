@@ -130,14 +130,14 @@ def test_build_mcp_config_modes_no_secrets(tmp_path) -> None:
     assert server["env"] == {"PENTOOL_LOG_LEVEL": "INFO"}
 
     docker = install.build_mcp_config(
-        mode="docker", project_db=project_db, project_dir=tmp_path, image="ghcr.io/drxops/pentool-mcp:1.0.2"
+        mode="docker", project_db=project_db, project_dir=tmp_path, image="ghcr.io/drxops/pentool-mcp:1.0.3"
     )
     dserver = docker["mcpServers"]["pentool"]
     assert dserver["command"] == "docker"
     assert "-i" in dserver["args"] and "--rm" in dserver["args"]
     assert "-t" not in dserver["args"], "docker stdio transport must not allocate a TTY"
     assert f"{tmp_path.resolve().as_posix()}:/data" in dserver["args"]
-    assert "ghcr.io/drxops/pentool-mcp:1.0.2" in dserver["args"]
+    assert "ghcr.io/drxops/pentool-mcp:1.0.3" in dserver["args"]
     assert "--unsafe-any-host" not in dserver["args"]
 
     wsl = install.build_mcp_config(mode="wsl", project_db=project_db, project_dir=tmp_path)
