@@ -63,7 +63,7 @@ _DESIGN_TOOLS = {
     "oast_token",
     "oast_interactions",
     "license_status",
-    "ai_status",
+    "scanner_heuristics",
     "config_get",
     "docs_list",
     "docs_search",

@@ -1,4 +1,4 @@
-"""Unit tests for the offline system MCP tools (decoder, comparer, sequencer, license, AI, config, plugins)."""
+"""Unit tests for the offline system MCP tools (decoder, comparer, sequencer, license, scanner heuristics, config, plugins)."""
 
 from pentool_mcp.handlers import ALL_HANDLERS, ALL_TOOLS, sys_tools
 
@@ -12,7 +12,7 @@ _SYS_TOOL_NAMES = {
     "comparer_diff",
     "sequencer_analyze",
     "license_status",
-    "ai_status",
+    "scanner_heuristics",
     "config_get",
     "plugins_list",
 }
@@ -137,11 +137,16 @@ def test_license_status_never_exposes_key():
     assert isinstance(result["features"], list)
 
 
-def test_ai_status_returns_dict():
-    result = _call("ai_status", {})
+def test_scanner_heuristics_returns_defaults():
+    result = _call("scanner_heuristics", {})
     assert isinstance(result, dict)
-    if "error" not in result:
-        assert "backend" in result
+    assert "error" not in result
+    assert result["layer"] == "deterministic_scanner_ml"
+    defaults = result["defaults"]
+    assert defaults["early_stop_cap"] == 12
+    assert defaults["payload_order"] == "prior"
+    assert defaults["ml_triage_mode"] == "enforce"
+    assert defaults["dedup_tasks"] is True
 
 
 def test_config_get_returns_safe_settings():

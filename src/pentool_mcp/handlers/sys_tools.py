@@ -1,4 +1,4 @@
-"""MCP offline system tools: decoder, comparer, sequencer, license, AI, config, plugins.
+"""MCP offline system tools: decoder, comparer, sequencer, license, scanner heuristics, config, plugins.
 
 All tools in this group are FREE, read-only and need no scope guard. Handlers
 return plain JSON-serialisable dicts; errors carry an ``error`` key. Masking and
@@ -137,10 +137,10 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "ai_status",
+        "name": "scanner_heuristics",
         "description": (
-            "Report what AI backend is currently available (backend, tier, classifier, model, reason). "
-            + _UNTRUSTED_NOTE
+            "Report the deterministic scanner ML-layer defaults (early-stop cap, payload ordering, "
+            "triage mode, task dedup, stats path) from ScanConfig. " + _UNTRUSTED_NOTE
         ),
         "inputSchema": {
             "type": "object",
@@ -359,20 +359,41 @@ def _license_status(args: dict[str, Any], rt: Any) -> dict[str, Any]:
         }
 
 
-# ── AI ────────────────────────────────────────────────────────────────────────
+# ── scanner heuristics ────────────────────────────────────────────────────────
 
 
-def _ai_status(args: dict[str, Any], rt: Any) -> dict[str, Any]:
+def _scanner_heuristics(args: dict[str, Any], rt: Any) -> dict[str, Any]:
+    """Return deterministic scanner ML-layer defaults from core ScanConfig (read-only)."""
     try:
-        from pentool.services.ai.gateway import get_gateway
+        from dataclasses import MISSING, fields
 
-        state = get_gateway().state()
-        if not isinstance(state, dict):
-            return {"error": "ai_unavailable"}
-        return _json_safe(state)
+        from pentool.services.scan_service import ScanConfig
+
+        wanted = (
+            "early_stop_cap",
+            "payload_order",
+            "ml_triage_mode",
+            "stats_path",
+            "scan_stats_path",
+            "dedup_tasks",
+        )
+        defaults: dict[str, Any] = {}
+        for field_info in fields(ScanConfig):
+            if field_info.name not in wanted:
+                continue
+            if field_info.default is not MISSING:
+                value = field_info.default
+            elif field_info.default_factory is not MISSING:
+                value = field_info.default_factory()
+            else:
+                continue
+            cleaned = _safe_config_value(value)
+            if cleaned is not None or value is None:
+                defaults[field_info.name] = cleaned
+        return {"layer": "deterministic_scanner_ml", "defaults": defaults}
     except Exception:
-        logger.warning("mcp.sys_tools: ai status unavailable", exc_info=True)
-        return {"error": "ai_unavailable"}
+        logger.warning("mcp.sys_tools: scanner heuristics unavailable", exc_info=True)
+        return {"error": "scanner_heuristics_unavailable"}
 
 
 # ── config ────────────────────────────────────────────────────────────────────
@@ -550,7 +571,7 @@ HANDLERS = {
     "comparer_diff": _comparer_diff,
     "sequencer_analyze": _sequencer_analyze,
     "license_status": _license_status,
-    "ai_status": _ai_status,
+    "scanner_heuristics": _scanner_heuristics,
     "config_get": _config_get,
     "plugins_list": _plugins_list,
 }

@@ -4,6 +4,40 @@ All notable changes to `pentool-mcp` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] - 2026-12-25
+
+Client setup guide, agent install guide, canonical links and deterministic scanner-heuristics tool.
+
+### Added
+
+- README: per-client setup/config snippets and prompt examples for Claude Desktop, Cursor,
+  Cline, Continue and Windsurf; shared prompt examples; full 47-tool appendix; Glama badge and
+  backlink (<https://glama.ai/mcp/servers/DrXOps/pentool-mcp>); honest safety/limits block.
+- `llms-install.md`: step-by-step install and configuration guide for AI coding agents
+  (install commands, harnesses, all five client configs, verification, prompt examples, safety).
+- `scanner_heuristics` MCP tool (replaces `ai_status`): returns the deterministic scanner
+  ML-layer defaults from core `ScanConfig` (`early_stop_cap`, `payload_order`,
+  `ml_triage_mode`, `stats_path`, `scan_stats_path`, `dedup_tasks`); free, read-only, no model
+  or external service. Tool count stays 47.
+
+### Changed
+
+- Canonical links are now GitHub + PyPI everywhere: README (repository/PyPI/Glama links),
+  `pyproject.toml` URLs (Homepage/Documentation/Repository/Issues/Changelog/PyPI/Parent project),
+  `server.json` `websiteUrl` → GitHub, and package description/keywords (added `cline`,
+  `continue`, `windsurf`).
+- Version 1.0.4 across carriers: `pyproject.toml`, `src/pentool_mcp/__init__.py`,
+  `server.json` (package + manifest), Docker default image tag in `scripts/install.ps1`, tests
+  and changelog. `server.json` name stays `io.github.DrXOps/pentool-mcp` and the README keeps the
+  `mcp-name` marker.
+
+### Fixed
+
+- Removed the `ai_status` tool/handler that imported the deleted core
+  `pentool.services.ai.gateway` (in-TUI assistant was cut in Pentool 0.7.1); replaced the
+  integration test with license/config handler coverage plus deterministic
+  `scanner_heuristics` tests.
+
 ## [1.0.3] - 2026-12-25
 
 Registry-ready manifest, ownership marker and a landing-page README.

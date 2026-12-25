@@ -130,14 +130,14 @@ def test_build_mcp_config_modes_no_secrets(tmp_path) -> None:
     assert server["env"] == {"PENTOOL_LOG_LEVEL": "INFO"}
 
     docker = install.build_mcp_config(
-        mode="docker", project_db=project_db, project_dir=tmp_path, image="ghcr.io/drxops/pentool-mcp:1.0.3"
+        mode="docker", project_db=project_db, project_dir=tmp_path, image="ghcr.io/drxops/pentool-mcp:1.0.4"
     )
     dserver = docker["mcpServers"]["pentool"]
     assert dserver["command"] == "docker"
     assert "-i" in dserver["args"] and "--rm" in dserver["args"]
     assert "-t" not in dserver["args"], "docker stdio transport must not allocate a TTY"
     assert f"{tmp_path.resolve().as_posix()}:/data" in dserver["args"]
-    assert "ghcr.io/drxops/pentool-mcp:1.0.3" in dserver["args"]
+    assert "ghcr.io/drxops/pentool-mcp:1.0.4" in dserver["args"]
     assert "--unsafe-any-host" not in dserver["args"]
 
     wsl = install.build_mcp_config(mode="wsl", project_db=project_db, project_dir=tmp_path)
@@ -173,7 +173,12 @@ def test_pro_install_refuses_without_license_and_dry_runs_with_key(capsys, monke
     assert "TESTKEY-FAKE" not in captured.out and "TESTKEY-FAKE" not in captured.err
 
 
-def test_browser_status_and_install_stub(capsys) -> None:
+def test_browser_status_and_install_stub(capsys, monkeypatch) -> None:
+    # Keep the test deterministic on hosts where a real Lightpanda binary is
+    # present on PATH/LIGHTPANDA_BIN: the stub branch reports the platform
+    # message with both "Lightpanda" and "HTTP" wording.
+    monkeypatch.setattr(install, "find_lightpanda_binary", lambda: None)
+    monkeypatch.setattr(install, "platform_supported", lambda: False)
     rc = cli.main(["browser", "status"])
     out = capsys.readouterr().out
     assert rc == 0

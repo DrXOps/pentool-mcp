@@ -679,7 +679,7 @@ def test_sys_comparer_and_sequencer_handlers(monkeypatch):
     }
 
 
-def test_sys_license_ai_config_handlers(monkeypatch):
+def test_sys_license_config_handlers(monkeypatch):
     info = types.SimpleNamespace(valid=True, plan="pro", features=["a", "2"], expires="2027-01-01", error="")
     monkeypatch.setattr("pentool.core.license.get_session_license", lambda: info)
     status = sys_tools._license_status({}, None)
@@ -701,23 +701,6 @@ def test_sys_license_ai_config_handlers(monkeypatch):
         "expires": None,
         "error": "license_unavailable",
     }
-
-    class _Gateway:
-        def __init__(self):
-            self.state_value = {"ready": True}
-
-        def state(self):
-            if isinstance(self.state_value, Exception):
-                raise self.state_value
-            return self.state_value
-
-    gateway = _Gateway()
-    monkeypatch.setattr("pentool.services.ai.gateway.get_gateway", lambda: gateway)
-    assert sys_tools._ai_status({}, None) == {"ready": True}
-    gateway.state_value = "not-a-dict"
-    assert sys_tools._ai_status({}, None) == {"error": "ai_unavailable"}
-    gateway.state_value = RuntimeError("gateway down")
-    assert sys_tools._ai_status({}, None) == {"error": "ai_unavailable"}
 
     cfg = types.SimpleNamespace(
         proxy_host="127.0.0.1",
