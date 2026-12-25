@@ -131,7 +131,7 @@ def test_sequencer_analyze_text_and_missing_arguments():
 def test_license_status_never_exposes_key():
     result = _call("license_status", {})
     assert "license_key" not in result
-    assert set(result) == {"valid", "plan", "features", "expires", "error"}
+    assert set(result) == {"valid", "plan", "features", "expires"}
     assert isinstance(result["valid"], bool)
     assert isinstance(result["plan"], str)
     assert isinstance(result["features"], list)

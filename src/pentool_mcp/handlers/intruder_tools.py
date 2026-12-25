@@ -84,6 +84,8 @@ def _intruder_status(args: dict[str, Any], rt: Any) -> dict[str, Any]:
     base = rt.job_view(jid) if (jid and rt is not None) else {"state": "idle"}
     if base is None:
         return {"error": "job_not_found"}
+    if isinstance(base, dict) and not base.get("error"):
+        base = {key: value for key, value in base.items() if key != "error"}
     if rt is None:
         return base
     try:

@@ -568,7 +568,6 @@ def test_scan_start_success_with_defaults_and_crawl(monkeypatch, fake_scan_servi
             "delay_sec": 0.5,
             "max_pages": 10,
             "max_rps": 2.0,
-            "use_ai": True,
         },
         rt,
     )
@@ -582,7 +581,7 @@ def test_scan_start_success_with_defaults_and_crawl(monkeypatch, fake_scan_servi
     assert cfg["max_pages"] == 10
     assert cfg["max_rps"] == 2.0
     assert cfg["resume"] is True
-    assert cfg["use_ai"] is True
+    assert "use_ai" not in cfg
     assert fake_scan_service["instances"][0].kwargs["spider_api"] is None
     assert fake_scan_service["instances"][0].kwargs["scanner_api"] is api
     assert rt.job_results[0] == {"findings": 2}

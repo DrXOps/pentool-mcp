@@ -119,7 +119,7 @@ def test_docker_harness_config_uses_dash_i_without_tty(tmp_path) -> None:
     assert "--rm" in args
     assert "-t" not in args and "--tty" not in args, "a TTY corrupts JSON-RPC on stdout"
     assert install.DEFAULT_IMAGE in args
-    assert install.DEFAULT_IMAGE == "ghcr.io/drxops/pentool-mcp:1.0.5"
+    assert install.DEFAULT_IMAGE == "ghcr.io/drxops/pentool-mcp:1.0.6"
     assert f"{project_dir.resolve().as_posix()}:/data" in args
     assert any(arg.endswith(":/run/secrets/pentool-license:ro") for arg in args)
     assert "serve" in args

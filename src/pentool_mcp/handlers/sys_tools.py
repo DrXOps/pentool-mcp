@@ -341,13 +341,15 @@ def _license_status(args: dict[str, Any], rt: Any) -> dict[str, Any]:
         features = [str(item) for item in raw_features] if isinstance(raw_features, (list, tuple, set)) else []
         expires = getattr(info, "expires", None)
         error = getattr(info, "error", "") or None
-        return {
+        out: dict[str, Any] = {
             "valid": bool(getattr(info, "valid", False)),
             "plan": str(getattr(info, "plan", "free") or "free"),
             "features": features,
             "expires": str(expires) if expires is not None else None,
-            "error": str(error) if error is not None else None,
         }
+        if error is not None:
+            out["error"] = str(error)
+        return out
     except Exception:
         logger.warning("mcp.sys_tools: license status unavailable", exc_info=True)
         return {

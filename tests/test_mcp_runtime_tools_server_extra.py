@@ -688,7 +688,6 @@ def test_sys_license_config_handlers(monkeypatch):
         "plan": "pro",
         "features": ["a", "2"],
         "expires": "2027-01-01",
-        "error": None,
     }
     monkeypatch.setattr(
         "pentool.core.license.get_session_license",

@@ -31,7 +31,7 @@ or with pip: `pip install pentool pentool-mcp`.
 Verify:
 
 ```bash
-pentool-mcp --version        # prints: pentool-mcp 1.0.5
+pentool-mcp --version        # prints: pentool-mcp 1.0.6
 pentool-mcp doctor           # checks core import, browser, licence and project DB
 ```
 

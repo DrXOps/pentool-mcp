@@ -30,7 +30,6 @@ TOOLS: list[dict[str, Any]] = [
                 "max_pages": {"type": "integer", "minimum": 1, "maximum": 2000},
                 "max_rps": {"type": "number", "minimum": 0},
                 "crawl": {"type": "boolean"},
-                "use_ai": {"type": "boolean"},
             },
             "required": ["target"],
             "additionalProperties": False,
@@ -71,7 +70,6 @@ def _scan_start(args: dict[str, Any], rt: Any) -> dict[str, Any]:
         max_pages = int(args.get("max_pages") if args.get("max_pages") is not None else 100)
         max_rps = float(args.get("max_rps") if args.get("max_rps") is not None else 5.0)
         crawl = bool(args.get("crawl", False))
-        use_ai = bool(args.get("use_ai", False))
         api = rt.api("scanner")
 
         async def _run() -> dict[str, Any]:
@@ -90,7 +88,7 @@ def _scan_start(args: dict[str, Any], rt: Any) -> dict[str, Any]:
             cfg = ScanConfig(
                 targets=[target], check_names=checks, threads=threads, delay_sec=delay_sec,
                 max_rps=max_rps, max_depth=3, max_pages=max_pages, db_path=rt.db_path,
-                resume=not crawl, use_ai=use_ai,
+                resume=not crawl,
             )
             try:
                 findings = await service.run(cfg)

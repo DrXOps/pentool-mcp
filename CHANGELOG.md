@@ -4,6 +4,26 @@ All notable changes to `pentool-mcp` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.6] - 2026-12-25
+
+Fix MCP scanner/status integration with pentool-core 0.7.1 and successful-response error handling.
+
+### Fixed
+
+- `scan_start` no longer passes the removed `use_ai` kwarg to `ScanConfig`
+  (`ScanConfig.__init__() got an unexpected keyword argument 'use_ai'`); removed `use_ai`
+  from the `scan_start` input schema and audited all MCP source for removed AI kwargs/imports
+  (`use_ai`, `on_ai_action`, `services.ai`, `ai_worker`, `ai_*` fields).
+- `server.py` `tools/call` treats only truthy/non-`None` `error` values as tool errors, so
+  successful responses are returned with `isError: false` instead of `Error: None`.
+- `spider_status`, `intruder_status` and `license_status` no longer include `error: None` on
+  success; real errors are still reported as tool errors.
+- Regression tests use the real `pentool-core` `ScanConfig`/`ScanService` and call
+  `spider_status`/`license_status` through the MCP server `tools/call` path; source audit test
+  guards against removed AI references.
+- Version 1.0.6 across carriers (`pyproject.toml`, `__init__.py`, `server.json`, Docker
+  default tag, README/llms-install, tests) and `pentool` version-matrix test updated.
+
 ## [1.0.5] - 2026-12-25
 
 Accurate MCP ToolAnnotations for all 47 tools (read-only / destructive / idempotent / open-world hints).

@@ -94,7 +94,7 @@ def _handle(msg: dict[str, Any], rt: Runtime) -> dict[str, Any] | None:
         if not isinstance(name, str):
             return _result(msg_id, _tool_error("missing_tool_name")) if has_id else None
         result = call_tool(name, arguments, rt=rt)
-        if isinstance(result, dict) and "error" in result:
+        if isinstance(result, dict) and result.get("error"):
             return _result(msg_id, _tool_error(str(result["error"]))) if has_id else None
         return _result(msg_id, _text_result(result)) if has_id else None
 

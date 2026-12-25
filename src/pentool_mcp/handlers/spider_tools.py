@@ -112,6 +112,8 @@ def _spider_status(args: dict[str, Any], rt: Any) -> dict[str, Any]:
         view = rt.job_view(str(jid))
         if view is None:
             return {"error": "job_not_found"}
+        if isinstance(view, dict) and not view.get("error"):
+            view = {key: value for key, value in view.items() if key != "error"}
         return view
     except Exception:
         logger.warning("mcp spider_status failed", exc_info=True)
