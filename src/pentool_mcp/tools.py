@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from pentool_mcp import annotations as _annotations
 from pentool_mcp import audit, guard, masking
 from pentool_mcp.handlers import (
     ACTIVE_TOOL_NAMES,
@@ -295,7 +296,10 @@ _LEGACY_TOOLS: list[dict[str, Any]] = [
     },
 ]
 
-TOOLS: list[dict[str, Any]] = [*_LEGACY_TOOLS, *ALL_TOOLS]
+TOOLS: list[dict[str, Any]] = [
+    {**tool, "annotations": _annotations.annotations_for(tool["name"])}
+    for tool in [*_LEGACY_TOOLS, *ALL_TOOLS]
+]
 
 
 # ---------------------------------------------------------------------------

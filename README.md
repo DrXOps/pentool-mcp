@@ -262,17 +262,17 @@ current project in read-only mode; do not call any active tools.”
 The stdio container image is published to GHCR on every release:
 
 ```bash
-docker pull ghcr.io/drxops/pentool-mcp:1.0.4
+docker pull ghcr.io/drxops/pentool-mcp:1.0.5
 docker run -i --rm \
   -v "$PWD/projects:/data" \
   -v "$HOME/.pentool/license.dat:/run/secrets/pentool-license:ro" \
-  ghcr.io/drxops/pentool-mcp:1.0.4 \
+  ghcr.io/drxops/pentool-mcp:1.0.5 \
   serve --project /data/pentool.db --read-only --export-dir /data/exports
 ```
 
 Run with `-i` and **never** with `-t` (a TTY corrupts JSON-RPC on stdout). Project files live in
 the `/data` volume; the licence file is mounted read-only; no secrets are baked into the image.
-The image includes the Lightpanda browser. Tags: `1.0.4`, `1`, `latest` on
+The image includes the Lightpanda browser. Tags: `1.0.5`, `1`, `latest` on
 [GHCR](https://github.com/DrXOps/pentool-mcp/pkgs/container/pentool-mcp).
 
 ## Security and honest limits
@@ -282,6 +282,10 @@ The image includes the Lightpanda browser. Tags: `1.0.4`, `1`, `latest` on
 - **Read-only by default.** Active tools are opt-in (`--allow-active`). The scope guard enforces
   the project target scope: an empty scope denies everything, and loopback, private ranges and
   cloud metadata addresses are always denied.
+- **Tool annotations.** All 47 tools declare MCP `annotations` (`readOnlyHint`, `destructiveHint`,
+  `idempotentHint`, `openWorldHint`): read-only tools are `readOnlyHint: true` /
+  `destructiveHint: false`; active tools are `readOnlyHint: false` / `destructiveHint: true` /
+  `openWorldHint: true`, so hosts can warn before destructive or network-active calls.
 - **Audited, local, no secrets in logs.** Every `tools/call` goes to a JSONL audit log with
   secrets masked; licence keys and secrets are not written to logs. The server is a local stdio
   subprocess and makes no network calls of its own.
@@ -298,7 +302,7 @@ The image includes the Lightpanda browser. Tags: `1.0.4`, `1`, `latest` on
 
 ## Status
 
-`pentool-mcp` 1.0.4 — the MCP server (47 tools), four bundled skills (`pentool-recon`,
+`pentool-mcp` 1.0.5 — the MCP server (47 tools), four bundled skills (`pentool-recon`,
 `pentool-scan`, `pentool-proxy`, `pentool-report`), harness manifests for `claude-code`, `cursor`,
 `codex` and `dsh`, per-client setup snippets for Claude Desktop, Cursor, Cline, Continue and
 Windsurf, the install CLI (`serve`, `install`, `update`, `browser`, `skills`, `doctor`, `pro`),
@@ -311,12 +315,12 @@ wheels after a licence check.
 
 Live listings (as of 2026-12-25):
 
-- **Official MCP Registry:** `io.github.DrXOps/pentool-mcp` version `1.0.4` —
+- **Official MCP Registry:** `io.github.DrXOps/pentool-mcp` version `1.0.5` —
   <https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.DrXOps/pentool-mcp>
 - **Glama:** claimed listing, badge “rated B on Glama” —
   <https://glama.ai/mcp/servers/DrXOps/pentool-mcp>
 - **Skillful.sh:** Grade A / MCP 100/100 — <https://skillful.sh/mcp/pentool-mcp>
-- **PyPI:** <https://pypi.org/project/pentool-mcp/> · **Docker:** `ghcr.io/drxops/pentool-mcp:{1.0.4,1,latest}`
+- **PyPI:** <https://pypi.org/project/pentool-mcp/> · **Docker:** `ghcr.io/drxops/pentool-mcp:{1.0.5,1,latest}`
 
 ## Links
 

@@ -155,6 +155,17 @@ def test_live_protocol_tools_list_and_readonly(live_env):
     assert len(names) == len(set(names))
     assert len(names) == 47
     assert _DESIGN_TOOLS - set(names) == set()
+    tools_by_name = {t["name"]: t for t in responses[3]["result"]["tools"]}
+    assert all("annotations" in t for t in tools_by_name.values())
+    assert tools_by_name["docs_list"]["annotations"] == {
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }
+    assert tools_by_name["scan_start"]["annotations"]["readOnlyHint"] is False
+    assert tools_by_name["scan_start"]["annotations"]["destructiveHint"] is True
+    assert tools_by_name["scan_start"]["annotations"]["openWorldHint"] is True
     assert responses[4]["result"]["isError"] is False
     assert responses[4]["result"]["structuredContent"]["total"] == 8
     assert responses[5]["result"]["isError"] is False

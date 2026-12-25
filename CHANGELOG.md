@@ -4,6 +4,31 @@ All notable changes to `pentool-mcp` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.5] - 2026-12-25
+
+Accurate MCP ToolAnnotations for all 47 tools (read-only / destructive / idempotent / open-world hints).
+
+### Added
+
+- Every tool in `tools/list` now declares MCP `annotations` with explicit booleans
+  (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`):
+  - read-only tools: `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`;
+  - active tools (`ACTIVE_TOOL_NAMES`, `--allow-active` + licence/scope guarded):
+    `readOnlyHint=false`, `destructiveHint=true`, `openWorldHint=true`; stop tools
+    (`scan_stop`, `proxy_stop`, `spider_stop`) are `idempotentHint=true`;
+  - `openWorldHint=true` for tools touching the target network, project DB, proxy, scanner,
+    repeater, spider or OAST; `false` for local docs/decoder/comparer/sequencer/config/
+    plugins/licence/heuristics/payload-catalogue tools.
+- Tests: `tests/test_mcp_tool_annotations.py` validates the 47-tool mapping and active/
+  destructive/read-only/open-world invariants; live smoke checks annotations in `tools/list`.
+- README: security section documents the annotation hints for hosts/directories.
+
+### Changed
+
+- Version 1.0.5 across carriers: `pyproject.toml`, `src/pentool_mcp/__init__.py`,
+  `server.json`, Docker default tag in `scripts/install.ps1`, README/llms-install examples,
+  tests and changelog. `pentool` version-matrix test updated to expect `pentool-mcp 1.0.5`.
+
 ## [1.0.4] - 2026-12-25
 
 Client setup guide, agent install guide, canonical links and deterministic scanner-heuristics tool.

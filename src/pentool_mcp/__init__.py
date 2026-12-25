@@ -1,6 +1,6 @@
 """Pentool Agent MCP package."""
 
-__version__ = "1.0.4"
+__version__ = "1.0.5"
 
 from pentool_mcp.server import serve
 

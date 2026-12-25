@@ -45,7 +45,7 @@ def test_wsl_config_uses_wsl_exe_and_linux_path(tmp_path) -> None:
 def test_docker_config_uses_i_without_t_and_mounts_data_and_license(tmp_path) -> None:
     db = tmp_path / "pentool.db"
     data = install.build_mcp_config(
-        mode="docker", project_db=db, project_dir=tmp_path, image="ghcr.io/drxops/pentool-mcp:1.0.4"
+        mode="docker", project_db=db, project_dir=tmp_path, image="ghcr.io/drxops/pentool-mcp:1.0.5"
     )
     server = data["mcpServers"]["pentool"]
     args = server["args"]
@@ -55,7 +55,7 @@ def test_docker_config_uses_i_without_t_and_mounts_data_and_license(tmp_path) ->
     assert f"{tmp_path.resolve().as_posix()}:/data" in args
     license_mount = next(a for a in args if a.endswith(":/run/secrets/pentool-license:ro"))
     assert "license.dat" in license_mount
-    assert "ghcr.io/drxops/pentool-mcp:1.0.4" in args
+    assert "ghcr.io/drxops/pentool-mcp:1.0.5" in args
     assert args[-6:] == [
         "serve",
         "--project",

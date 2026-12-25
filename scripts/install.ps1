@@ -73,7 +73,7 @@ if ($DryRun) {
         $wslDb = Convert-ToWslPath (Join-Path $targetDir "pentool.db")
         Write-Output "  mcp server: wsl.exe -e bash -lc `"exec ~/.local/bin/pentool-mcp serve --project $wslDb --read-only`""
     } elseif ($Mode -eq "docker") {
-        $dockerImage = if ($Image) { $Image } else { "ghcr.io/drxops/pentool-mcp:1.0.4" }
+        $dockerImage = if ($Image) { $Image } else { "ghcr.io/drxops/pentool-mcp:1.0.5" }
         Write-Output "  mcp server: docker run -i --rm -v <project-dir>:/data -v <license-file>:/run/secrets/pentool-license:ro $dockerImage serve --project /data/pentool.db --read-only --export-dir /data/exports"
     } else {
         $nativeDb = Join-Path $targetDir "pentool.db"
